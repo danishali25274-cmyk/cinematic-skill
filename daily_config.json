@@ -1,0 +1,10 @@
+{
+  "videos_per_day": 3,
+  "target_duration_seconds": 60,
+  "render_size": "720x1280",
+  "render_workers": 2,
+  "caption_style": "highlighter",
+  "queue_directory": "daily_queue",
+  "output_directory": "daily_output",
+  "project_timeout_minutes": 90
+}
