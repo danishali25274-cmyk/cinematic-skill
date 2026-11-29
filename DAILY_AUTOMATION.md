@@ -1,47 +1,58 @@
 # Daily 3 × 60-second documentary workflow
 
-This repository now includes a scheduled batch renderer targeting three
-approximately 60-second documentaries per day.
+The scheduled workflow now attempts the complete pipeline: public-source topic
+discovery, local-model script writing, cinematic project creation, narration,
+rendering, sound effects, captions and SRT output.
 
-## What is automated
+## Daily run
 
 GitHub Actions runs daily at 02:00 UTC and can also be started manually from
-**Actions → Daily cinematic documentaries → Run workflow**. It installs
-FFmpeg, espeak-ng and the Python dependencies, then processes up to three
-prepared projects from `daily_queue/`. For each project it creates scratch
-narration and timing, prepares assets, renders the film, mixes sound effects,
-burns captions, and writes an SRT. Results and a JSON report are uploaded as a
-workflow artifact for 14 days.
+**Actions → Daily cinematic documentaries → Run workflow**.
 
-Default output is 720×1280 portrait with highlighter captions. Edit
-`daily_config.json` to change the daily count, dimensions, caption style,
-workers, or timeout.
+1. The workflow installs Ollama on a temporary GitHub-hosted Linux runner.
+2. It downloads the open model `qwen2.5:1.5b` and uses it locally on that runner.
+3. The generator retrieves distinct random English Wikipedia article extracts
+   and asks the local model to create three 12-line documentary scripts.
+4. It creates a generic cinematic card-board scene for each script.
+5. The batch renderer creates scratch narration with espeak-ng, timing, sound
+   effects, mixed audio, portrait MP4, burned-in captions and SRT files.
+6. MP4s and a JSON report are uploaded as a GitHub Actions artifact for 14 days.
 
-## What still needs an AI agent
+No paid inference API key or subscription is configured. GitHub Actions usage
+is still subject to the account's included minutes and usage limits; this is
+not a promise of unlimited free compute.
 
-A GitHub scheduled workflow is not itself a research or script-writing agent.
-Before each run, an AI coding agent or a human must prepare up to three complete
-project folders in `daily_queue/`, including `script.json` and `scene.py`,
-and follow the cinematic-film skill's fact-checking, rights, beat-table and
-visual-review rules. The current workflow does **not** call a paid AI API or
-claim to generate new stories by itself. Its local scratch voice depends on
-espeak-ng and is not a premium neural voice.
+## Important quality and reliability limits
 
-## Queue and outputs
+- Research is currently based on English Wikipedia extracts only. It is a
+  starting point, not independent multi-source fact verification.
+- The local 1.5B model can make mistakes, produce weak scripts, or fail JSON
+  validation. Failed generation stops the run rather than silently publishing
+  an invalid project.
+- The voice is local espeak-ng scratch narration, not a premium neural voice.
+- Visuals are generated cinematic information cards, not automatically sourced
+  archival footage or AI-generated photorealistic scenes.
+- The 60-second duration is approximate. Narration speed and sentence length
+  affect the final runtime.
+- GitHub-hosted runners are CPU-based for this workflow. Model download and
+  three portrait renders may be slow; a 300-minute job timeout applies.
+- Every video should be reviewed for factual accuracy, pronunciation, visual
+  quality and licensing before public release. The workflow does not publish
+  directly to YouTube.
 
-See `daily_queue/README.md` for the required project layout. Successful
-projects move to `daily_queue/completed/<UTC-date>/` so they are not rendered
-again. Failed projects remain in the queue and are listed in
-`daily_output/<UTC-date>/report.json`. Download the workflow artifact from the
-Actions run to retrieve MP4 and SRT files.
+## Settings and outputs
 
-## Manual local run
+Edit `daily_config.json` to change the daily count, render dimensions,
+caption style, workers or timeout. The current target is three vertical
+720×1280 videos per run.
 
-Install the dependencies from `requirements.txt` and FFmpeg, then run:
+Successful project folders move to
+`daily_queue/completed/<UTC-date>/`. MP4 and SRT files plus
+`report.json` are placed under `daily_output/<UTC-date>/` and uploaded as
+the workflow artifact. Artifacts are retained for 14 days.
 
-```bash
-python skills/cinematic-film/scripts/run_daily_batch.py
-```
+## Manual run
 
-The batch runner processes only projects already prepared in the queue. It
-does not change the original skill's interactive approval gates.
+Open the repository's **Actions** tab, choose **Daily cinematic
+documentaries**, and tap **Run workflow**. The workflow runs on GitHub's
+computer; your Android phone does not need to stay on.
